@@ -1,0 +1,140 @@
+{% extends "admin/base.html" %}
+{% block title %}Admin Overview — Lend Logic{% endblock %}
+
+{% block content %}
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;" class="animate-fadeup">
+  <div>
+    <h1 style="font-size:1.8rem;">Admin Overview</h1>
+    <p style="color:var(--text-2);margin-top:.25rem;">Platform-wide loan & user statistics</p>
+  </div>
+  <div style="font-size:.82rem;color:var(--text-3);">
+    <i class="ph ph-clock"></i> Live data
+  </div>
+</div>
+
+<!-- Stat Cards -->
+<div class="grid-4" style="margin-bottom:2rem;">
+  <div class="glass stat-card tilt-card animate-fadeup animate-delay-1" style="color:var(--accent-1);">
+    <div class="card-inner"><div class="card-shine"></div>
+      <span class="stat-icon"><i class="ph ph-users"></i></span>
+      <div class="stat-value" data-count="{{ total_users }}">0</div>
+      <div class="stat-label">Total Users</div>
+    </div>
+  </div>
+  <div class="glass stat-card tilt-card animate-fadeup animate-delay-2" style="color:var(--accent-2);">
+    <div class="card-inner"><div class="card-shine"></div>
+      <span class="stat-icon"><i class="ph ph-files"></i></span>
+      <div class="stat-value" data-count="{{ total_loans }}">0</div>
+      <div class="stat-label">Total Loans</div>
+    </div>
+  </div>
+  <div class="glass stat-card tilt-card animate-fadeup animate-delay-3" style="color:var(--medium);">
+    <div class="card-inner"><div class="card-shine"></div>
+      <span class="stat-icon"><i class="ph ph-hourglass"></i></span>
+      <div class="stat-value" data-count="{{ pending }}">0</div>
+      <div class="stat-label">Pending Review</div>
+    </div>
+  </div>
+  <div class="glass stat-card tilt-card animate-fadeup animate-delay-4" style="color:var(--low);">
+    <div class="card-inner"><div class="card-shine"></div>
+      <span class="stat-icon"><i class="ph ph-check-circle"></i></span>
+      <div class="stat-value" data-count="{{ approved }}">0</div>
+      <div class="stat-label">Approved</div>
+    </div>
+  </div>
+</div>
+
+<!-- Charts Row -->
+<div class="grid-2" style="margin-bottom:2rem;">
+  <div class="glass" style="padding:1.5rem;">
+    <h3 style="font-size:.85rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text-2);margin-bottom:1.25rem;">
+      Risk Distribution
+    </h3>
+    <canvas id="riskDoughnut" height="240"></canvas>
+  </div>
+  <div class="glass" style="padding:1.5rem;">
+    <h3 style="font-size:.85rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text-2);margin-bottom:1.25rem;">
+      Approval Status
+    </h3>
+    <canvas id="statusPie" height="240"></canvas>
+  </div>
+</div>
+
+<!-- Recent Loans -->
+<div class="glass animate-fadeup" style="padding:1.5rem;">
+  <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;">
+    <h3 style="font-size:.85rem;text-transform:uppercase;letter-spacing:.07em;color:var(--text-2);">
+      Recent Applications
+    </h3>
+    <a href="{{ url_for('admin.loans') }}" class="btn btn-secondary btn-sm">View All</a>
+  </div>
+
+  <div style="overflow-x:auto;">
+    <table class="ll-table">
+      <thead>
+        <tr><th>#</th><th>User</th><th>Amount</th><th>Risk</th><th>Status</th><th>Date</th><th>Action</th></tr>
+      </thead>
+      <tbody>
+        {% for loan in recent_loans %}
+        <tr>
+          <td style="color:var(--text-3);">{{ loan.id }}</td>
+          <td>{{ loan.applicant.name }}</td>
+          <td><strong>₹{{ "{:,.0f}".format(loan.loan_amount) }}</strong></td>
+          <td>
+            <span class="badge badge-{{ loan.risk_category.lower() }}">{{ loan.risk_category }}</span>
+            <small style="color:var(--text-3);">{{ loan.risk_score }}</small>
+          </td>
+          <td><span class="badge badge-{{ loan.status }}">{{ loan.status }}</span></td>
+          <td style="color:var(--text-2);">{{ loan.created_at.strftime('%d %b %Y') }}</td>
+          <td>
+            {% if loan.status == 'pending' %}
+            <a href="{{ url_for('admin.loans') }}?highlight={{ loan.id }}"
+               class="btn btn-primary btn-sm">Review</a>
+            {% else %}
+            <span style="color:var(--text-3);font-size:.8rem;">Done</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+Chart.defaults.color = '#8ea3c3';
+Chart.defaults.font  = { family: "'DM Sans', sans-serif" };
+
+new Chart(document.getElementById('riskDoughnut'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Low','Medium','High'],
+    datasets: [{
+      data: [{{ risk_dist.Low }}, {{ risk_dist.Medium }}, {{ risk_dist.High }}],
+      backgroundColor: ['rgba(34,197,94,.7)','rgba(245,158,11,.7)','rgba(239,68,68,.7)'],
+      borderColor: ['#22c55e','#f59e0b','#ef4444'],
+      borderWidth: 2, hoverOffset: 8,
+    }]
+  },
+  options: { cutout: '65%', plugins: { legend: { position: 'bottom' } } }
+});
+
+new Chart(document.getElementById('statusPie'), {
+  type: 'doughnut',
+  data: {
+    labels: ['Approved','Pending','Rejected'],
+    datasets: [{
+      data: [{{ approved }}, {{ pending }}, {{ rejected }}],
+      backgroundColor: ['rgba(34,197,94,.7)','rgba(245,158,11,.7)','rgba(239,68,68,.7)'],
+      borderColor: ['#22c55e','#f59e0b','#ef4444'],
+      borderWidth: 2, hoverOffset: 8,
+    }]
+  },
+  options: { cutout: '65%', plugins: { legend: { position: 'bottom' } } }
+});
+</script>
+{% endblock %}

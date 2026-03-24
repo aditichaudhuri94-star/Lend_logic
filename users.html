@@ -1,0 +1,66 @@
+{% extends "admin/base.html" %}
+{% block title %}Users — Lend Logic Admin{% endblock %}
+
+{% block content %}
+
+<div style="margin-bottom:2rem;" class="animate-fadeup">
+  <h1 style="font-size:1.8rem;">Registered Users</h1>
+  <p style="color:var(--text-2);margin-top:.25rem;">{{ users|length }} registered applicant(s)</p>
+</div>
+
+<div class="glass animate-fadeup" style="padding:1.5rem;">
+  {% if users %}
+  <div style="overflow-x:auto;">
+    <table class="ll-table">
+      <thead>
+        <tr><th>#</th><th>Name</th><th>Email</th><th>Loans</th><th>Joined</th><th>Risk Profile</th></tr>
+      </thead>
+      <tbody>
+        {% for user in users %}
+        {% set user_loans = user.loans.all() %}
+        {% set approved_count = user_loans | selectattr('status','eq','approved') | list | length %}
+        {% set high_risk = user_loans | selectattr('risk_category','eq','High') | list | length %}
+        <tr>
+          <td style="color:var(--text-3);">{{ user.id }}</td>
+          <td>
+            <div style="display:flex;align-items:center;gap:.75rem;">
+              <div style="
+                width:36px;height:36px;border-radius:50%;
+                background:linear-gradient(135deg,var(--accent-1),var(--accent-3));
+                display:flex;align-items:center;justify-content:center;
+                font-family:var(--font-display);font-size:.9rem;font-weight:700;">
+                {{ user.name[0].upper() }}
+              </div>
+              <strong>{{ user.name }}</strong>
+            </div>
+          </td>
+          <td style="color:var(--text-2);">{{ user.email }}</td>
+          <td>
+            <span style="font-weight:600;">{{ user_loans|length }}</span>
+            {% if approved_count %}
+              <small style="color:var(--low);margin-left:.3rem;">({{ approved_count }} approved)</small>
+            {% endif %}
+          </td>
+          <td style="color:var(--text-2);font-size:.85rem;">{{ user.created_at.strftime('%d %b %Y') }}</td>
+          <td>
+            {% if high_risk %}
+              <span class="badge badge-high">{{ high_risk }} High-risk</span>
+            {% elif user_loans|length == 0 %}
+              <span style="color:var(--text-3);font-size:.82rem;">No loans</span>
+            {% else %}
+              <span class="badge badge-low">Clean</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <div style="text-align:center;padding:3rem;color:var(--text-3);">
+      <i class="ph ph-users" style="font-size:3rem;display:block;margin-bottom:1rem;"></i>
+      No users registered yet.
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

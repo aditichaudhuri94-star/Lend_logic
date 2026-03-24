@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Login — Lend Logic{% endblock %}
+{% block navbar %}{% endblock %}
+
+{% block content %}
+<div class="auth-wrap">
+
+  <!-- Animated particles background -->
+  <canvas id="particleCanvas" style="position:fixed;inset:0;pointer-events:none;z-index:0;opacity:.35;"></canvas>
+
+  <div class="auth-card glass animate-scalein" style="position:relative;z-index:1;">
+    <div class="auth-logo">⬡ Lend Logic</div>
+    <h2 class="auth-title">Welcome back</h2>
+    <p class="auth-sub">Sign in to your account</p>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">{{ message }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    <form method="POST" action="{{ url_for('auth.login') }}" autocomplete="on">
+      <div class="form-group">
+        <label>Email address</label>
+        <div class="input-group">
+          <span class="input-icon"><i class="ph ph-envelope"></i></span>
+          <input type="email" name="email" class="form-control"
+                 placeholder="you@example.com" required autocomplete="email"/>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label style="display:flex;justify-content:space-between;">
+          Password
+          <a href="{{ url_for('auth.forgot_password') }}" style="font-weight:400;text-transform:none;letter-spacing:0;">Forgot password?</a>
+        </label>
+        <div class="input-group">
+          <span class="input-icon"><i class="ph ph-lock"></i></span>
+          <input type="password" name="password" id="pw" class="form-control"
+                 placeholder="••••••••" required autocomplete="current-password"/>
+          <span class="input-icon" style="left:auto;right:1rem;cursor:pointer;" onclick="togglePw()">
+            <i class="ph ph-eye" id="eyeIcon"></i>
+          </span>
+        </div>
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;justify-content:center;margin-top:.5rem;">
+        Sign in <i class="ph ph-arrow-right"></i>
+      </button>
+    </form>
+
+    <p style="text-align:center;margin-top:1.5rem;color:var(--text-2);font-size:.88rem;">
+      Don't have an account?
+      <a href="{{ url_for('auth.register') }}">Create one</a>
+    </p>
+  </div>
+</div>
+
+<script>
+function togglePw() {
+  const pw = document.getElementById("pw");
+  const ic = document.getElementById("eyeIcon");
+  if (pw.type === "password") { pw.type = "text"; ic.className = "ph ph-eye-slash"; }
+  else                        { pw.type = "password"; ic.className = "ph ph-eye"; }
+}
+
+// Particle canvas
+(function() {
+  const cvs = document.getElementById("particleCanvas");
+  const ctx  = cvs.getContext("2d");
+  let W, H, particles = [];
+
+  function resize() {
+    W = cvs.width  = window.innerWidth;
+    H = cvs.height = window.innerHeight;
+  }
+
+  function Particle() {
+    this.x  = Math.random() * W;
+    this.y  = Math.random() * H;
+    this.vx = (Math.random() - .5) * .4;
+    this.vy = (Math.random() - .5) * .4;
+    this.r  = Math.random() * 2 + 1;
+    this.a  = Math.random();
+  }
+
+  function init() {
+    resize();
+    particles = Array.from({length: 80}, () => new Particle());
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    particles.forEach(p => {
+      p.x += p.vx; p.y += p.vy;
+      if (p.x < 0) p.x = W; if (p.x > W) p.x = 0;
+      if (p.y < 0) p.y = H; if (p.y > H) p.y = 0;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(99,179,237,${p.a * .6})`;
+      ctx.fill();
+    });
+
+    // Draw connections
+    for (let i = 0; i < particles.length; i++) {
+      for (let j = i+1; j < particles.length; j++) {
+        const dx = particles[i].x - particles[j].x;
+        const dy = particles[i].y - particles[j].y;
+        const d  = Math.sqrt(dx*dx + dy*dy);
+        if (d < 120) {
+          ctx.beginPath();
+          ctx.moveTo(particles[i].x, particles[i].y);
+          ctx.lineTo(particles[j].x, particles[j].y);
+          ctx.strokeStyle = `rgba(99,179,237,${(1 - d/120) * .15})`;
+          ctx.lineWidth = .8;
+          ctx.stroke();
+        }
+      }
+    }
+    requestAnimationFrame(draw);
+  }
+
+  window.addEventListener("resize", resize);
+  init(); draw();
+})();
+</script>
+{% endblock %}

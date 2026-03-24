@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>{% block title %}Admin — Lend Logic{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/main.css') }}"/>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js" defer></script>
+  <script src="https://unpkg.com/@phosphor-icons/web@2.1.1" defer></script>
+</head>
+<body>
+
+<div class="admin-layout">
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">⬡ Lend Logic</div>
+    <div style="font-size:.7rem;text-transform:uppercase;letter-spacing:.1em;color:var(--text-3);padding:.25rem .75rem .75rem;">
+      Admin Panel
+    </div>
+
+    <a href="{{ url_for('admin.dashboard') }}"
+       class="{% if request.endpoint == 'admin.dashboard' %}active{% endif %}">
+      <i class="ph ph-squares-four"></i> Overview
+    </a>
+    <a href="{{ url_for('admin.loans') }}"
+       class="{% if request.endpoint == 'admin.loans' %}active{% endif %}">
+      <i class="ph ph-files"></i> Loan Applications
+    </a>
+    <a href="{{ url_for('admin.users') }}"
+       class="{% if request.endpoint == 'admin.users' %}active{% endif %}">
+      <i class="ph ph-users"></i> Users
+    </a>
+
+    <div style="flex:1;"></div>
+    <div style="border-top:1px solid var(--border);padding-top:1rem;margin-top:1rem;">
+      <div style="padding:.4rem .75rem;font-size:.82rem;color:var(--text-2);">
+        <i class="ph ph-shield-check" style="color:var(--accent-1);"></i>
+        {{ session.user_name }}
+      </div>
+      <a href="{{ url_for('auth.logout') }}" style="color:var(--high);">
+        <i class="ph ph-sign-out"></i> Sign Out
+      </a>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="admin-content">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% for cat, msg in messages %}
+        <div class="alert alert-{{ cat }}" style="margin-bottom:1rem;">{{ msg }}</div>
+      {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+  </main>
+</div>
+
+<script src="{{ url_for('static', filename='js/main.js') }}"></script>
+{% block scripts %}{% endblock %}
+</body>
+</html>

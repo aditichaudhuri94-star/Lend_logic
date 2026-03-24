@@ -1,0 +1,139 @@
+{% extends "admin/base.html" %}
+{% block title %}Loan Applications — Lend Logic Admin{% endblock %}
+
+{% block content %}
+
+<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:2rem;" class="animate-fadeup">
+  <div>
+    <h1 style="font-size:1.8rem;">Loan Applications</h1>
+    <p style="color:var(--text-2);margin-top:.25rem;">Review, approve, or reject loan applications</p>
+  </div>
+  <!-- Filter tabs -->
+  <div style="display:flex;gap:.5rem;background:var(--bg-card);padding:.35rem;border-radius:12px;border:1px solid var(--border);">
+    {% for s in ['all','pending','approved','rejected'] %}
+    <a href="{{ url_for('admin.loans', status=s) }}"
+       class="btn btn-sm {% if current_status == s %}btn-primary{% else %}btn-secondary{% endif %}"
+       style="border:none;">
+      {{ s.title() }}
+    </a>
+    {% endfor %}
+  </div>
+</div>
+
+<div class="glass animate-fadeup" style="padding:1.5rem;">
+  {% if loans %}
+  <div style="overflow-x:auto;">
+    <table class="ll-table">
+      <thead>
+        <tr>
+          <th>#</th><th>Applicant</th><th>Income</th><th>Loan Amt</th>
+          <th>Credit</th><th>Risk</th><th>Approval%</th>
+          <th>Status</th><th>Applied</th><th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for loan in loans %}
+        <tr id="row-{{ loan.id }}">
+          <td style="color:var(--text-3);">{{ loan.id }}</td>
+          <td>
+            <strong>{{ loan.applicant.name }}</strong>
+            <div style="font-size:.75rem;color:var(--text-3);">{{ loan.applicant.email }}</div>
+          </td>
+          <td>₹{{ "{:,.0f}".format(loan.income) }}</td>
+          <td><strong>₹{{ "{:,.0f}".format(loan.loan_amount) }}</strong></td>
+          <td>
+            <span style="font-weight:600;
+              color:{% if loan.credit_score >= 700 %}var(--low){% elif loan.credit_score >= 600 %}var(--medium){% else %}var(--high){% endif %};">
+              {{ loan.credit_score }}
+            </span>
+          </td>
+          <td>
+            <span class="badge badge-{{ loan.risk_category.lower() }}">{{ loan.risk_category }}</span>
+            <div style="font-size:.72rem;color:var(--text-3);">score: {{ loan.risk_score }}</div>
+          </td>
+          <td>
+            <div style="display:flex;align-items:center;gap:.5rem;">
+              <div class="risk-meter" style="width:60px;">
+                <div class="risk-meter-fill risk-{{ loan.risk_category.lower() }}"
+                     style="width:{{ loan.approval_probability }}%;"></div>
+              </div>
+              <span style="font-size:.82rem;">{{ loan.approval_probability }}%</span>
+            </div>
+          </td>
+          <td><span class="badge badge-{{ loan.status }}">{{ loan.status }}</span></td>
+          <td style="color:var(--text-2);font-size:.82rem;">{{ loan.created_at.strftime('%d %b %Y') }}</td>
+          <td>
+            {% if loan.status == 'pending' %}
+            <button class="btn btn-sm btn-secondary"
+                    onclick="openReview({{ loan.id }}, '{{ loan.applicant.name }}', {{ loan.loan_amount }})">
+              Review
+            </button>
+            {% else %}
+            <span style="font-size:.75rem;color:var(--text-3);">
+              {% if loan.reviewed_at %}{{ loan.reviewed_at.strftime('%d %b') }}{% endif %}
+            </span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <div style="text-align:center;padding:3rem;color:var(--text-3);">
+    <i class="ph ph-file-dashed" style="font-size:3rem;display:block;margin-bottom:1rem;"></i>
+    No applications found for filter: <strong>{{ current_status }}</strong>
+  </div>
+  {% endif %}
+</div>
+
+<!-- ── Review Modal ──────────────────────────────────────── -->
+<div id="reviewModal" style="
+  display:none; position:fixed; inset:0; z-index:999;
+  background:rgba(0,0,0,.7); backdrop-filter:blur(8px);
+  align-items:center; justify-content:center; padding:1rem;">
+  <div class="glass animate-scalein" style="width:100%;max-width:480px;padding:2rem;">
+    <h3 style="margin-bottom:.5rem;">Review Application</h3>
+    <p style="color:var(--text-2);font-size:.88rem;margin-bottom:1.5rem;" id="modalDesc">—</p>
+
+    <form id="reviewForm" method="POST">
+      <div class="form-group">
+        <label>Admin Note <span style="color:var(--text-3);font-weight:400;">(optional)</span></label>
+        <textarea name="admin_note" class="form-control" rows="3"
+                  placeholder="Add a note for the applicant…"
+                  style="resize:vertical;"></textarea>
+      </div>
+      <div style="display:flex;gap:1rem;margin-top:1rem;">
+        <button type="submit" name="decision" value="approved" class="btn btn-success" style="flex:1;justify-content:center;">
+          <i class="ph ph-check"></i> Approve
+        </button>
+        <button type="submit" name="decision" value="rejected" class="btn btn-danger" style="flex:1;justify-content:center;">
+          <i class="ph ph-x"></i> Reject
+        </button>
+      </div>
+      <button type="button" class="btn btn-secondary" style="width:100%;justify-content:center;margin-top:.75rem;"
+              onclick="closeReview()">Cancel</button>
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script>
+function openReview(loanId, name, amount) {
+  const modal   = document.getElementById("reviewModal");
+  const form    = document.getElementById("reviewForm");
+  const desc    = document.getElementById("modalDesc");
+  form.action   = `/admin/loans/${loanId}/review`;
+  desc.textContent = `Applicant: ${name} | Amount: ₹${amount.toLocaleString()}`;
+  modal.style.display = "flex";
+}
+function closeReview() {
+  document.getElementById("reviewModal").style.display = "none";
+}
+document.getElementById("reviewModal").addEventListener("click", e => {
+  if (e.target === e.currentTarget) closeReview();
+});
+</script>
+{% endblock %}
