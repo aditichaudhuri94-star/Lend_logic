@@ -62,6 +62,32 @@ lend_logic/
         └── main.js         # Tilt, counters, live risk preview
 ```
 
+![Lend_logic](https://github.com/user-attachments/assets/8e0820d3-3d2f-4683-91af-da9c305510e9)
+
+![Lend_logic0](https://github.com/user-attachments/assets/1a851fc7-de93-478e-bfd1-59eafe920a3f)
+
+![Lend_logic1](https://github.com/user-attachments/assets/92de31f1-a5be-4af6-a100-c4878389a785)
+
+![Lend_logic2](https://github.com/user-attachments/assets/09773804-d0cf-42fa-baa8-9819ab2f39bd)
+
+![Lend_logic3](https://github.com/user-attachments/assets/c71c4cce-bfbe-4a56-a4bf-4c998d57869d)
+
+![Lend_logic4](https://github.com/user-attachments/assets/33019c72-6cca-44dc-9134-1aa7787c7c9d)
+
+![Lend_logic5](https://github.com/user-attachments/assets/fda37a6c-54d7-41e4-97b9-baa77f037141)
+
+![Lend_logic6](https://github.com/user-attachments/assets/17ac56ef-7abb-4b45-81cb-40af35986449)
+
+![Lend_logic7](https://github.com/user-attachments/assets/bf911782-fc76-4c35-8c1b-e04e7f646efd)
+
+![Lend_logic8](https://github.com/user-attachments/assets/cd72f0ba-4aa0-4477-9044-1b83ff6dae9f)
+
+![Lend_logic9](https://github.com/user-attachments/assets/4cc37c6d-01e1-470f-b1e0-71c051d37614)
+
+![Lend_logic10](https://github.com/user-attachments/assets/d950efd3-2a50-42a3-8c97-d719c8b9c37e)
+
+
+
 ---
 
 ## ⚙️ Setup Instructions
